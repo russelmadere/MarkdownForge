@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="MarkdownForge.Console/MarkdownForge.Console.csproj" />
+    <Project Path="MarkdownForge.Core/MarkdownForge.Core.csproj" />
+    <Project Path="MarkdownForge.Infrastructure/MarkdownForge.Infrastructure.csproj" Id="0f8af40b-6bed-4cf5-aafd-44ac3fbe7f10" />
+    <Project Path="MarkdownForge.Markdown/MarkdownForge.Markdown.csproj" />
+    <Project Path="MarkdownForge.OpenXml/MarkdownForge.OpenXml.csproj" Id="6a677875-442c-449c-ad97-41e47ef3ecbe" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="MarkdownForge.Infrstructure.Tests/MarkdownForge.Infrastructure.Tests.csproj" Id="85cf19ad-8338-4007-842b-fd85105950ef" />
+  </Folder>
+</Solution>
