@@ -8,20 +8,18 @@ The current Azure DevOps release is Version 1.2. The initial GitHub release is d
 
 Subsequent versioning applies exclusively to the GitHub implementation and is independent of the Azure DevOps project.
 
-## Ownership and Licensing
+## Ownership
 
-All source code, documentation, designs, and other content contained in this repository are the intellectual property of the repository owner unless otherwise noted.
+This repository is maintained by Russel Madere Jr. as an independent personal project.
 
-This repository is developed independently and on personal time. No proprietary source code, confidential information, trade secrets, or other intellectual property belonging to any employer or third party may be included in this repository.
+No proprietary source code, confidential information, trade secrets, or other intellectual property belonging to any employer or third party is included in this repository.
 
-While the project originated from concepts explored in a private Azure DevOps implementation, all code contained within this repository is independently authored, refactored, or recreated for the GitHub implementation.
+Although this project was inspired by concepts and requirements encountered during development of a private Azure DevOps implementation, all code in this repository is independently authored and maintained as a separate project.
 
-Unless otherwise specified, this project is licensed under the MIT License. See the `LICENSE.txt` file for the full license text.
+## License
 
-Contributions to this repository are understood to be submitted under the terms of the project's license unless otherwise agreed in writing.
+This project is licensed under the MIT License. See the `LICENSE` file for details.
 
 ## Disclaimer
 
 This project is a personal software project and is not affiliated with, endorsed by, or supported by any current or former employer.
-
-Any references to business processes, document formats, or technical concepts are provided for educational and development purposes only.
