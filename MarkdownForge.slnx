@@ -8,6 +8,8 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="MarkdownForge.Infrstructure.Tests/MarkdownForge.Infrastructure.Tests.csproj" Id="85cf19ad-8338-4007-842b-fd85105950ef" />
+    <Project Path="MarkdownForge.Integration.Tests/MarkdownForge.Integration.Tests.csproj" Id="885fa0aa-e068-40ec-b6a0-9642c6e56476" />
     <Project Path="MarkdownForge.Markdown.Tests/MarkdownForge.Markdown.Tests.csproj" Id="36e851ba-3c79-4742-a46d-485b79af30ea" />
+    <Project Path="MarkdownForge.OpenXml.Tests/MarkdownForge.OpenXml.Tests.csproj" Id="1f2d1305-d085-48ef-9f5e-c0db589e953c" />
   </Folder>
 </Solution>
