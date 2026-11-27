@@ -8,5 +8,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="MarkdownForge.Infrstructure.Tests/MarkdownForge.Infrastructure.Tests.csproj" Id="85cf19ad-8338-4007-842b-fd85105950ef" />
+    <Project Path="MarkdownForge.Markdown.Tests/MarkdownForge.Markdown.Tests.csproj" Id="36e851ba-3c79-4742-a46d-485b79af30ea" />
   </Folder>
 </Solution>

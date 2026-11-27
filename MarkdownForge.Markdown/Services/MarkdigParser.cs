@@ -8,11 +8,7 @@ namespace MarkdownForge.Markdown.Services
     {
         public DocumentModel Parse(string markdown)
         {
-            if (markdown is null)
-            {
-                throw new ArgumentNullException("Markdown content cannot be null.", nameof(markdown));
-
-            }
+            ArgumentNullException.ThrowIfNull(markdown);
 
             DocumentModel results = new DocumentModel();
 
@@ -29,10 +25,15 @@ namespace MarkdownForge.Markdown.Services
             foreach (var block in markdownDocument)
             {
 
+                var element = ConvertBlock(block);
 
+                if (element is not null)
+                {
+                    results.Elements.Add(element);
+
+                }
 
             }
-            // Implementation for parsing markdown
 
             return results;
         }
@@ -41,15 +42,76 @@ namespace MarkdownForge.Markdown.Services
         {
             switch (block)
             {
+                case Markdig.Syntax.CodeBlock codeBlock:
+                    return new CodeBlockElement
+                    {
+                        Language = (codeBlock as Markdig.Syntax.FencedCodeBlock)?.Info,
+                        Code = codeBlock.Lines.ToString()
+                    };
+                case Markdig.Syntax.HeadingBlock headingBlock:
+                    return new HeadingElement
+                    {
+                        Level = headingBlock.Level,
+                        Runs = ConvertInlineBlock(headingBlock.Inline)
+                    };
+                case Markdig.Syntax.ListBlock listBlock:
+                    var listItems = new List<ListItemElement>();
+                    foreach (var listItem in listBlock)
+                    {
+                        if (listItem is Markdig.Syntax.ListItemBlock listItemBlock)
+                        {
+                            listItems.Add(ConvertListItem(listItemBlock));
+
+                        }
+
+                    }
+
+                    return new ListElement
+                    {
+                        Type = listBlock.IsOrdered ? ListType.Numbered : ListType.Bulleted,
+                        Items = listItems
+                    };
                 case Markdig.Syntax.ParagraphBlock paragraphBlock:
                     return new ParagraphElement
                     {
                         Runs = ConvertInlineBlock(paragraphBlock.Inline)
                     };
+                case Markdig.Syntax.QuoteBlock quouteBlock:
+                    return ConvertQuoteBlock(quouteBlock);
+                case Markdig.Extensions.Tables.Table tableBlock:
+                    var rows = new List<TableRowElement>();
+                    foreach (var row in tableBlock)
+                    {
+                        if (row is Markdig.Extensions.Tables.TableRow tableRow)
+                        {
+                            rows.Add(ConvertTableRow(tableRow));
+
+                        }
+                    }
+
+                    var columnAlignments = new List<TableColumnAlignment>();
+                    columnAlignments = tableBlock.ColumnDefinitions.Select(cd =>
+                    {
+                        return cd.Alignment switch
+                        {
+                            Markdig.Extensions.Tables.TableColumnAlign.Center => TableColumnAlignment.Center,
+                            Markdig.Extensions.Tables.TableColumnAlign.Right => TableColumnAlignment.Right,
+                            _ => TableColumnAlignment.Left
+                        };
+                    }).ToList();
+
+                    return new TableElement
+                    {
+                        ColumnAlignments = columnAlignments,
+                        Rows = rows
+                    };
+                case Markdig.Syntax.ThematicBreakBlock thematicBreakBlock:
+                    return new HorizontalRuleElement();
                 // Handle other block types as needed
                 default:
-                    throw new NotSupportedException($"Block type '{block.GetType().Name}' is not supported.");
+                    return null;
             }
+
         }
 
         private static List<InlineElement> ConvertInlineBlock(Markdig.Syntax.Inlines.ContainerInline? inline)
@@ -213,6 +275,117 @@ namespace MarkdownForge.Markdown.Services
             }
 
             return results;
+        }
+
+        private static ListItemElement ConvertListItem(Markdig.Syntax.ListItemBlock listItemBlock)
+        {
+            var elements = new List<MarkdownElement>();
+            List<InlineElement> text = new List<InlineElement>();
+            bool foundText = false;
+            bool? isChecked = null;
+
+            foreach (var block in listItemBlock)
+            {
+                if (!foundText && block is Markdig.Syntax.ParagraphBlock paragraphBlock)
+                {
+                    if (paragraphBlock.Inline?.FirstChild is Markdig.Extensions.TaskLists.TaskList taskList)
+                    {
+                        isChecked = taskList.Checked;
+
+                    }
+
+                    text = ConvertInlineBlock(paragraphBlock.Inline);
+                    foundText = true;
+                    continue; // Skip adding the paragraph block to the elements list since we already extracted its text
+                }
+
+                var element = ConvertBlock(block);
+                if (element is not null)
+                {
+                    elements.Add(element);
+
+                }
+
+            }
+
+            return new ListItemElement
+            {
+                Runs = text,
+                NestedElements = elements,
+                IsChecked = isChecked
+            };
+        }
+
+        private static BlockQuoteElement ConvertQuoteBlock(Markdig.Syntax.QuoteBlock quoteBlock)
+        {
+            var elements = new List<MarkdownElement>();
+            foreach (var block in quoteBlock)
+            {
+                var element = ConvertBlock(block);
+                if (element is not null)
+                {
+                    elements.Add(element);
+
+                }
+
+            }
+
+            AlertKind? alertKind = null;
+            if (quoteBlock is Markdig.Extensions.Alerts.AlertBlock alertBlock)
+            {
+                alertKind = alertBlock.Kind.ToString().ToUpperInvariant() switch
+                {
+                    "NOTE" => AlertKind.Note,
+                    "WARNING" => AlertKind.Warning,
+                    "TIP" => AlertKind.Tip,
+                    "IMPORTANT" => AlertKind.Important,
+                    "CAUTION" => AlertKind.Caution,
+                    _ => null
+                };
+            }
+
+            return new BlockQuoteElement
+            {
+                Elements = elements,
+                Kind = alertKind
+            };
+        }
+
+        private static TableRowElement ConvertTableRow(Markdig.Extensions.Tables.TableRow tableRow)
+        {
+            var cells = new List<ParagraphElement>();
+            foreach (var cell in tableRow)
+            {
+                if (cell is Markdig.Extensions.Tables.TableCell tableCell)
+                {
+                    List<InlineElement> cellContent = new List<InlineElement>();
+                    foreach (var child in tableCell)
+                    {
+                        if (child is Markdig.Syntax.ParagraphBlock paragraphBlock)
+                        {
+                            cellContent = ConvertInlineBlock(paragraphBlock.Inline);
+                            break;
+
+                        }
+
+                    }
+
+                    var cellElement = new ParagraphElement
+                    {
+                        Runs = cellContent
+                    };
+
+                    cells.Add(cellElement);
+
+                }
+
+            }
+
+            return new TableRowElement
+            {
+                Cells = cells,
+                IsHeader = tableRow.IsHeader
+            };
         }
     }
 }
