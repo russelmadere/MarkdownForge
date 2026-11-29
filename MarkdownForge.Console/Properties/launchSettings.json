@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "MarkdownForge.Console": {
+      "commandName": "Project",
+      "commandLineArgs": "C:\\Temp\\TEST.md C:\\Temp\\Test.docx"
+    }
+  }
+}

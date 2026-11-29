@@ -81,10 +81,7 @@ namespace MarkdownForge.OpenXml.Services
 
         private static Run BuildCheckBoxRun(bool isChecked)
         {
-            return new Run(new Text((isChecked ? "\u2611" : "\u2610") + " ")
-            {
-                Space = SpaceProcessingModeValues.Preserve
-            });
+            return new Run(new Text((isChecked ? "\u2611" : "\u2610")));
         }
 
         private OpenXmlElement BuildLeafRun(InlineElement element, RunFormatting formatting, string? url)
