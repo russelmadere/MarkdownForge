@@ -1,4 +1,6 @@
-﻿namespace MarkdownForge.Core.Options
+﻿using Microsoft.Extensions.Options;
+
+namespace MarkdownForge.Core.Options
 {
     public sealed class WordProcessorStylingOptions
     {
@@ -16,5 +18,6 @@
         public int Heading4FontSize { get; init; } = 14;
         public int Heading5FontSize { get; init; } = 12;
         public int Heading6FontSize { get; init; } = 10;
+        public AlertColorOptions AlertColors { get; set; } = new AlertColorOptions();
     }
 }

@@ -2,6 +2,6 @@
 {
     public interface IDocumentConverter
     {
-        void Convert(string markdownFilePath, string outputFilePath);
+        Task Convert(string markdownFilePath, string outputFilePath);
     }
 }

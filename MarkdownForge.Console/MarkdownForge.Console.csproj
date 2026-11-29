@@ -7,4 +7,19 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MarkdownForge.Core\MarkdownForge.Core.csproj" />
+    <ProjectReference Include="..\MarkdownForge.Infrastructure\MarkdownForge.Infrastructure.csproj" />
+    <ProjectReference Include="..\MarkdownForge.Markdown\MarkdownForge.Markdown.csproj" />
+    <ProjectReference Include="..\MarkdownForge.OpenXml\MarkdownForge.OpenXml.csproj" />
+  </ItemGroup>
+
 </Project>
