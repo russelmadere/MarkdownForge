@@ -8,6 +8,7 @@ namespace MarkdownForge.Infrastructure.Services
         public bool CanHandle(string path)
         {
             return path.StartsWith("data:", StringComparison.OrdinalIgnoreCase) && path.Contains(";base64,");
+
         }
 
         public byte[] ReadImage(string path)
