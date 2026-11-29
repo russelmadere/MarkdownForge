@@ -7,9 +7,8 @@ namespace MarkdownForge.Infrastructure.Services
 {
     public sealed class ImageInspector : IImageInspector
     {
-        private static readonly int PngDpiChuckType = BinaryPrimitives.ReadInt32BigEndian("pHYs"u8);
+        private static readonly int PngDpiChunkType = BinaryPrimitives.ReadInt32BigEndian("pHYs"u8);
         private static readonly int PngIdatChunkType = BinaryPrimitives.ReadInt32BigEndian("IDAT"u8);
-        private static readonly int PngIhdrChunkType = BinaryPrimitives.ReadInt32BigEndian("IHDR"u8);
         private static readonly int PngIendChunkType = BinaryPrimitives.ReadInt32BigEndian("IEND"u8);
 
         private static ReadOnlySpan<byte> PngSignature
@@ -87,7 +86,7 @@ namespace MarkdownForge.Infrastructure.Services
         private static int? ReadPngDpi(byte[] data)
         {
             int offset = 8;
-            while (offset + 8 <data.Length)
+            while (data.Length - offset >= 12)
             {
                 int chunkLength = BinaryPrimitives.ReadInt32BigEndian(data.AsSpan(offset, 4));
                 int chunkType = BinaryPrimitives.ReadInt32BigEndian(data.AsSpan(offset + 4, 4));
@@ -97,10 +96,15 @@ namespace MarkdownForge.Infrastructure.Services
 
                 }
 
-                if (chunkType == PngDpiChuckType)
+                if (chunkLength < 0 || chunkLength > data.Length - offset - 12)
+                {
+                    break;
+                }
+
+                if (chunkType == PngDpiChunkType && chunkLength == 9)
                 {
                     int pixelsPerUnitX = BinaryPrimitives.ReadInt32BigEndian(data.AsSpan(offset + 8, 4));
-                    int unitSpecifier = data[offset + 12];
+                    int unitSpecifier = data[offset + 16];
 
                     if (unitSpecifier == 1) // Meters
                     {
@@ -119,12 +123,6 @@ namespace MarkdownForge.Infrastructure.Services
                         return null; // Unknown unit, cannot determine DPI
 
                     }
-
-                }
-
-                if (chunkLength > data.Length - offset - 12)
-                {
-                    break; // Invalid chunk length
 
                 }
 
@@ -165,7 +163,7 @@ namespace MarkdownForge.Infrastructure.Services
 
                     }
 
-                    int segmentLength = BinaryPrimitives.ReadInt16BigEndian(data.AsSpan(offset + 2, 2));
+                    int segmentLength = BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(offset + 2, 2));
                     if (offset + 2 + segmentLength > data.Length)
                     {
                         throw new ConversionException("Invalid JPEG format: APP0 segment length exceeds data length.");
@@ -229,14 +227,14 @@ namespace MarkdownForge.Infrastructure.Services
 
                 }
 
-                int length = BinaryPrimitives.ReadInt16BigEndian(data.AsSpan(offset + 2, 2));
-                if (length < 2)
+                int length = BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(offset + 2, 2));
+                if (length < 2 || length > data.Length - offset - 2)
                 {
-                    throw new ConversionException("Invalid JPEG format: Segment length must be at least 2.");
+                    throw new ConversionException("Invalid JPEG format: Segment length is outside the available data.");
 
                 }
 
-                offset += 2;
+                offset += 2 + length;
             }
 
             throw new ConversionException("Invalid JPEG format: No SOF marker found to determine image dimensions.");

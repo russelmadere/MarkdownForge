@@ -1,4 +1,4 @@
-﻿using MarkdownForge.Core.Exceptions;
+using MarkdownForge.Core.Exceptions;
 using MarkdownForge.Core.Interfaces;
 
 namespace MarkdownForge.Infrastructure.Services

@@ -1,4 +1,4 @@
-﻿namespace MarkdownForge.Core.Interfaces
+namespace MarkdownForge.Core.Interfaces
 {
     public interface IDocumentConverter
     {
